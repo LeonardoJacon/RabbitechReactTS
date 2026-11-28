@@ -52,7 +52,7 @@ setPage(1);
       {erro && <p style={{ color: 'red' }}>Erro: {erro}</p>}
 
       {carregando ? (
-        <p>Carregando próxima pagina...</p>
+        <p>Carregando próxima página...</p>
       ) : null}
         <>
           <table>
@@ -95,9 +95,11 @@ setPage(1);
               onClick={() => handleNextPage(shownPage + 1)}>
               Próxima
             </button>
+            {erro ?
             <span style={{ marginLeft: '1rem' }}>
               <button onClick={() => handleNextPage(page)}>Tentar Novamente</button>
               </span>
+            : null}
           </div>
         </>
     </div>
