@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { listLeads } from '../types/Lead';
 import {useNavigate} from 'react-router';
-import type {Lead} from '../types/Lead';
+import type {Lead, LeadStatusFilter} from '../types/Lead';
+import { LeadFilter } from '../components/Filtro';
 
 export function Listar() {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -12,11 +13,12 @@ export function Listar() {
   const [shownPage, setShownPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const navigate = useNavigate();
+  const [filterStatus,setFilterStatus] = useState<LeadStatusFilter>('Todos');
   useEffect(() => {
     setCarregando(true);
     setErro(null);
     const controller = new AbortController();
-    listLeads(page, 10,controller.signal)
+    listLeads(page, 10,controller.signal,filterStatus)
       .then((data) => {
         setLeads(data.items); 
         setTotalPages(data.totalPages);
@@ -25,7 +27,7 @@ export function Listar() {
       .catch((error: Error) => {
         if (controller.signal.aborted)return;
         console.error('Erro ao listar leads :', error);
-        setErro(error.message); 
+        setErro(error.message);
       })
       .finally(() => {
         if (!controller.signal.aborted){
@@ -33,20 +35,25 @@ export function Listar() {
         }
       });
       return () => controller.abort();
-  }, [page,attempt]);
+  }, [page,attempt,filterStatus]);
 const handleNextPage = (newPage: number) => {
     setPage(newPage);
     setAttempt((prev) => prev + 1);
+};
+const handleStatusChange = (NovoStatus: LeadStatusFilter) => {
+setFilterStatus(NovoStatus);
+setPage(1);
 };
   return (
     <div>
       <h1>Leads</h1>
         <button onClick={() => navigate ('/leads/criar')}>Criar Leads</button>
+      <LeadFilter status = {filterStatus} onStatusChange={handleStatusChange} hasError={Boolean(erro)}></LeadFilter>
       {erro && <p style={{ color: 'red' }}>Erro: {erro}</p>}
 
       {carregando ? (
         <p>Carregando próxima pagina...</p>
-      ) : (<p></p>)}
+      ) : null}
         <>
           <table>
             <thead>
@@ -85,13 +92,12 @@ const handleNextPage = (newPage: number) => {
             </span>
             <button
               disabled={shownPage >= totalPages}
-              onClick={() => handleNextPage(shownPage + 1)}
-            >
+              onClick={() => handleNextPage(shownPage + 1)}>
               Próxima
             </button>
             <span style={{ marginLeft: '1rem' }}>
               <button onClick={() => handleNextPage(page)}>Tentar Novamente</button>
-            </span>
+              </span>
           </div>
         </>
     </div>

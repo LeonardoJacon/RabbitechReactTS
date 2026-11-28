@@ -36,6 +36,8 @@ export interface LeadPage {
     totalPages: number;
     }
 }
+export type LeadStatus = (typeof LEAD_STATUS)[keyof typeof LEAD_STATUS]
+export type LeadStatusFilter = LeadStatus | 'Todos'
 async function request<T>(url: string, options?:RequestInit): Promise<T>{
     let response: Response;
     try{
@@ -52,8 +54,11 @@ async function request<T>(url: string, options?:RequestInit): Promise<T>{
     }
     return response.json();
 }
-export async function listLeads(page: number = 1, limit: number = 10, signal?:AbortSignal): Promise<LeadPage['data']> {
+export async function listLeads(page: number = 1, limit: number = 10, signal?:AbortSignal, status?: LeadStatusFilter): Promise<LeadPage['data']> {
     const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
+    if (status && status !=='Todos'){
+        params.append('status',status);
+    }
     const response = await request<LeadPage>(`http://localhost:3001/leads?${params.toString()}`,{signal})
     const data: LeadPage = response ;
     return data.data;
