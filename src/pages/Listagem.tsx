@@ -15,19 +15,24 @@ export function Listar() {
   useEffect(() => {
     setCarregando(true);
     setErro(null);
-    listLeads(page, 10)
+    const controller = new AbortController();
+    listLeads(page, 10,controller.signal)
       .then((data) => {
         setLeads(data.items); 
         setTotalPages(data.totalPages);
         setShownPage(page);
       })
       .catch((error: Error) => {
+        if (controller.signal.aborted)return;
         console.error('Erro ao listar leads :', error);
         setErro(error.message); 
       })
       .finally(() => {
+        if (!controller.signal.aborted){
         setCarregando(false);
+        }
       });
+      return () => controller.abort();
   }, [page,attempt]);
 const handleNextPage = (newPage: number) => {
     setPage(newPage);
@@ -40,8 +45,8 @@ const handleNextPage = (newPage: number) => {
       {erro && <p style={{ color: 'red' }}>Erro: {erro}</p>}
 
       {carregando ? (
-        <p>Carregando...</p>
-      ) : (
+        <p>Carregando próxima pagina...</p>
+      ) : (<p></p>)}
         <>
           <table>
             <thead>
@@ -89,7 +94,6 @@ const handleNextPage = (newPage: number) => {
             </span>
           </div>
         </>
-      )}
     </div>
   );
 }
