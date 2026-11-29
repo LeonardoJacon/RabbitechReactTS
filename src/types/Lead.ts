@@ -71,6 +71,6 @@ const response = await request<LeadUser>('http://localhost:3001/leads', {
     },
     body: JSON.stringify(payload),
     })
-    const createdLead: LeadUser = await response;
+    const createdLead: LeadUser = response;
     return createdLead.data;
 }

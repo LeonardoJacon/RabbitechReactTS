@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect} from 'react';
 import { listLeads } from '../types/Lead';
 import {useNavigate} from 'react-router';
 import type {Lead, LeadStatusFilter} from '../types/Lead';
