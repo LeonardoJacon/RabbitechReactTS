@@ -1,5 +1,5 @@
 import { useState, useEffect} from 'react';
-import { listLeads } from '../types/Lead';
+import { listLeads } from '../api/leads.ts';
 import {useNavigate} from 'react-router';
 import type {Lead, LeadStatusFilter} from '../types/Lead';
 import { LeadFilter } from '../components/Filtro';
@@ -11,6 +11,7 @@ export function Listar() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [shownPage, setShownPage] = useState(1);
+  const [shownFilter,setShownFilter] = useState<LeadStatusFilter | null>(null)
   const [attempt, setAttempt] = useState(0);
   const navigate = useNavigate();
   const [filterStatus,setFilterStatus] = useState<LeadStatusFilter>('Todos');
@@ -23,6 +24,7 @@ export function Listar() {
         setLeads(data.items); 
         setTotalPages(data.totalPages);
         setShownPage(page);
+        setShownFilter(filterStatus);
       })
       .catch((error: Error) => {
         if (controller.signal.aborted)return;
@@ -43,12 +45,14 @@ const handleNextPage = (newPage: number) => {
 const handleStatusChange = (NovoStatus: LeadStatusFilter) => {
 setFilterStatus(NovoStatus);
 setPage(1);
+setAttempt((prev)=>prev+1);
 };
+const visibleLeads = shownFilter === filterStatus ? leads : [];
   return (
     <div>
       <h1>Leads</h1>
         <button onClick={() => navigate ('/leads/criar')}>Criar Leads</button>
-      <LeadFilter status = {filterStatus} onStatusChange={handleStatusChange} hasError={Boolean(erro)}></LeadFilter>
+      <LeadFilter status = {filterStatus} onStatusChange={handleStatusChange}></LeadFilter>
       {erro && <p style={{ color: 'red' }}>Erro: {erro}</p>}
 
       {carregando ? (
@@ -67,7 +71,7 @@ setPage(1);
               </tr>
             </thead>
             <tbody>
-              {leads.map((lead) => (
+              {visibleLeads.map((lead) => (
                 <tr key={lead.id}>
                   <td>{lead.nome}</td>
                   <td>{lead.email}</td>

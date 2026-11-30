@@ -1,8 +1,9 @@
     import type {Lead} from '../types/Lead';
-    import {LEAD_ORIGINS, LEAD_STATUS, createLead} from '../types/Lead';
+    import {LEAD_ORIGINS} from '../types/Lead';
     import { useCallback, useState } from 'react';
     import { useNavigate } from 'react-router'
     import { Toast } from '../components/Toast'
+    import { createLead } from '../api/leads.ts'
     type CampoTexto = 'nome' | 'email' | 'telefone'; // Campos de texto do formulário   
     const telefoneformat = (v: string) => {
     return v
@@ -14,12 +15,8 @@
     const validations: Record<CampoTexto, (v: string) => string> = { // Adicionando validações para os campos do formulário
         nome: (v) =>{ 
         const nome = v.trim();
-        const nomeRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$/;
         if (nome.length < 3) {
             return 'Nome inválido. Deve conter ao menos 3 caracteres.';
-        }
-        if (!nomeRegex.test(v)){
-            return 'Apenas letras.'
         }
         return '';
         },
@@ -41,17 +38,14 @@
     export function Cadastrar() {
         const navigate = useNavigate();
         type LeadOrigin = Lead['origem']; // Tipo para a origem do lead
-        type LeadStatus = Lead['status']; // Tipo para o status do lead
         type LeadForm = Omit<Lead, 'id' | 'criadoEm' | 'status' | 'origem'> & {
             origem: LeadOrigin | '';
-            status: LeadStatus | '';
         }; // Tipo para o formulário de lead 
         const empty: LeadForm = {
             nome: '',
             email: '',
             telefone: '',
-            origem: '',
-            status: ''
+            origem: ''
         }; // Estado inicial do formulário 
         const [form,setForm] = useState<LeadForm>(empty);
         const [errors, setErrors] = useState<Partial<Record<CampoTexto, string>>>({});
@@ -97,13 +91,13 @@
                 setToast({msg:'Corrija os erros antes de enviar.',type:false});
                 return;
             }
-            if (!form.origem || !form.status){
+            if (!form.origem){
                 setToast({msg:'Corrija os erros antes de enviar.',type:false});
                 return;
             }
             setIsSubmitting(true)
             try{
-                await createLead({...form, origem: form.origem, status:form.status});
+                await createLead({...form, origem: form.origem});
                 setToast({msg:'Lead foi criado.', type: true})
                 setForm(empty);
                 setErrors({});
@@ -144,14 +138,6 @@
                     <option value = "" disabled>Selecione a origem</option>
                     {Object.values(LEAD_ORIGINS).map((origem) => (
                         <option key = {origem} value = {origem}>{origem}</option>
-                        ))}
-                    </select>
-                    <label htmlFor='Status'>Status</label>
-                    <select value={form.status} onChange={(e) => {
-                        setForm({ ...form, status: e.target.value as LeadStatus })}}>
-                        <option value = "" disabled>Selecione o status</option>
-                        {Object.values(LEAD_STATUS).map((status) => (
-                            <option key = {status} value = {status}>{status}</option>
                         ))}
                     </select>
                 <button type='submit' disabled = {isSubmitting}>{isSubmitting? 'Cadastrando...' : 'Cadastrar'}</button>
