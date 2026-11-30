@@ -11,7 +11,7 @@ export function LeadFilter ({status, onStatusChange} : LeadFilterProps){
     ];
     return (
         <>
-        <label htmlFor="filtro-status">Filtros: </label>
+        <label htmlFor="filtro-status">Filtro: </label>
         <select id = 'filtro-status' value ={status} onChange={(e) => onStatusChange(e.target.value as LeadStatusFilter)}>
         {(allOptions).map((opcao) => (
         <option key = {opcao.value} value={opcao.value}>{opcao.value}</option>))}   

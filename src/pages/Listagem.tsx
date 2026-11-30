@@ -3,6 +3,7 @@ import { listLeads } from '../api/leads.ts';
 import {useNavigate} from 'react-router';
 import type {Lead, LeadStatusFilter} from '../types/Lead';
 import { LeadFilter } from '../components/Filtro';
+import styles from '../styles/Listar.module.css'
 
 export function Listar() {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -49,63 +50,82 @@ setAttempt((prev)=>prev+1);
 };
 const visibleLeads = shownFilter === filterStatus ? leads : [];
   return (
-    <div>
-      <h1>Leads</h1>
-        <button onClick={() => navigate ('/leads/criar')}>Criar Leads</button>
-      <LeadFilter status = {filterStatus} onStatusChange={handleStatusChange}></LeadFilter>
-      {erro && <p style={{ color: 'red' }}>Erro: {erro}</p>}
+    <div className={styles.container}>
+      <button
+        onClick={() => navigate('/leads/criar')}
+        className={styles.backButton}
+      >
+        Criar Leads →
+      </button>
 
-      {carregando ? (
-        <p>Carregando próxima página...</p>
-      ) : null}
-        <>
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>E-mail</th>
-                <th>Telefone</th>
-                <th>Origem</th>
-                <th>Status</th>
-                <th>Criado em</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleLeads.map((lead) => (
-                <tr key={lead.id}>
-                  <td>{lead.nome}</td>
-                  <td>{lead.email}</td>
-                  <td>{lead.telefone}</td>
-                  <td>{lead.origem}</td>
-                  <td>{lead.status}</td>
-                  <td>{new Date(lead.criadoEm).toLocaleDateString('pt-BR')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <h1 className={styles.title}>Leads🐇</h1>
 
-          <div style={{ marginTop: '1rem' }}>
+      <LeadFilter
+        status={filterStatus}
+        onStatusChange={handleStatusChange}
+      />
+
+      {erro && <p style={{ color: '#ff6b6b', marginTop: '12px' }}>Erro: {erro}</p>}
+
+      {carregando ? <p style={{ marginTop: '12px' }}>Carregando próxima página...</p> : null}
+
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th>Origem</th>
+            <th>Status</th>
+            <th>Criado em</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visibleLeads.map((lead) => (
+            <tr key={lead.id}>
+              <td>{lead.nome}</td>
+              <td>{lead.email}</td>
+              <td>{lead.telefone}</td>
+              <td>{lead.origem}</td>
+              <td>{lead.status}</td>
+              <td>{new Date(lead.criadoEm).toLocaleDateString('pt-BR')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button
+          className={styles.button}
+          disabled={shownPage <= 1}
+          onClick={() => handleNextPage(shownPage - 1)}
+        >
+          Anterior
+        </button>
+
+        <span style={{ margin: '0 1rem' }}>
+          Página {shownPage} de {totalPages}
+        </span>
+
+        <button
+          className={styles.button}
+          disabled={shownPage >= totalPages}
+          onClick={() => handleNextPage(shownPage + 1)}
+        >
+          Próxima
+        </button>
+
+        {erro ? (
+          <span style={{ marginLeft: '1rem' }}>
             <button
-              disabled={shownPage <= 1}
-              onClick={() => handleNextPage(shownPage - 1)}
+              className={styles.button}
+              onClick={() => handleNextPage(page)}
             >
-              Anterior
+              Tentar Novamente
             </button>
-            <span style={{ margin: '0 1rem' }}>
-              Página {shownPage} de {totalPages}
-            </span>
-            <button
-              disabled={shownPage >= totalPages}
-              onClick={() => handleNextPage(shownPage + 1)}>
-              Próxima
-            </button>
-            {erro ?
-            <span style={{ marginLeft: '1rem' }}>
-              <button onClick={() => handleNextPage(page)}>Tentar Novamente</button>
-              </span>
-            : null}
-          </div>
-        </>
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

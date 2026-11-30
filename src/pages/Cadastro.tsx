@@ -4,7 +4,8 @@
     import { useNavigate } from 'react-router'
     import { Toast } from '../components/Toast'
     import { createLead } from '../api/leads.ts'
-    type CampoTexto = 'nome' | 'email' | 'telefone'; // Campos de texto do formulário   
+    import styles from  '../styles/Cadastrar.module.css'
+    type CampoTexto = 'nome' | 'email' | 'telefone'; // Campos de texto do formulário
     const telefoneformat = (v: string) => {
     return v
         .replace(/\D/g, '')
@@ -110,39 +111,58 @@
                 setIsSubmitting(false);
             }
         } // Função para lidar com o envio do formulário
-        return (
-            <>
-            {toast && (<Toast msg={toast.msg} type={toast.type} onClose = {handleOnCloseToast}></Toast>)}
-            <button onClick={() => navigate ('/')}>Listar leads</button>
-            <h1>Cadastrar Lead</h1>
-            <form onSubmit={handleSubmit}>
-            {CAMPOS_TEXTO.map(({nome,label,placeholder,type}) => (
-                    <div key={nome}>
-                        <label>{label}</label>
-                        <input
-                            type={type}
-                            placeholder={placeholder}
-                            value={form[nome as keyof typeof form]}
-                            onChange={handleChange(nome)}
-                            onBlur={onBlur(nome)}
-                        />
-                        {touched[nome as keyof typeof touched] && errors[nome as keyof typeof errors] && (
-                            <span style={{ color: 'red' }}>{errors[nome as keyof typeof errors]}</span>
-                        )}
-                    </div>
-                ))}
-                <div>
-                    <label htmlFor='Origem'>Origem</label>
-                    <select value={form.origem} onChange={(e) => {
-                        setForm({ ...form, origem: e.target.value as LeadOrigin })}}>
-                    <option value = "" disabled>Selecione a origem</option>
-                    {Object.values(LEAD_ORIGINS).map((origem) => (
-                        <option key = {origem} value = {origem}>{origem}</option>
+    return (
+        <div className={styles.container}>
+            {toast && <Toast msg={toast.msg} type={toast.type} onClose={handleOnCloseToast} />}
+            
+            <button type="button" className={styles.backButton} onClick={() => navigate('/')}>
+                ← Listar leads
+            </button>
+            
+            <h1 className={styles.title}>Cadastrar Lead 🐇</h1>
+            
+            <form className={styles.form} onSubmit={handleSubmit}>
+                {CAMPOS_TEXTO.map(({ nome, label, placeholder, type }) => {
+                    const hasError = Boolean(touched[nome] && errors[nome]);
+                    
+                    return (
+                        <div key={nome} className={styles.fieldGroup}>
+                            <label className={styles.label}>{label}</label>
+                            <input
+                                type={type}
+                                placeholder={placeholder}
+                                value={form[nome]}
+                                onChange={handleChange(nome)}
+                                onBlur={onBlur(nome)}
+                                /* Combinando classes dinamicamente */
+                                className={`${styles.input} ${hasError ? styles.inputError : ''}`}
+                            />
+                            {hasError && (
+                                <span className={styles.errorText}>{errors[nome]}</span>
+                            )}
+                        </div>
+                    );
+                })}
+
+                <div className={styles.fieldGroup}>
+                    <label htmlFor="Origem" className={styles.label}>Origem</label>
+                    <select
+                        id="Origem"
+                        className={styles.select}
+                        value={form.origem}
+                        onChange={(e) => setForm({ ...form, origem: e.target.value as LeadOrigin })}
+                    >
+                        <option value="" disabled>Selecione a origem</option>
+                        {Object.values(LEAD_ORIGINS).map((origem) => (
+                            <option key={origem} value={origem}>{origem}</option>
                         ))}
                     </select>
-                <button type='submit' disabled = {isSubmitting}>{isSubmitting? 'Cadastrando...' : 'Cadastrar'}</button>
                 </div>
+
+                <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
+                    {isSubmitting ? 'Cadastrando...' : 'Cadastrar'}
+                </button>
             </form>
-            </>
-        )
-    }
+        </div>
+    );
+}

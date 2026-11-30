@@ -1,0 +1,79 @@
+
+.container {
+  max-width: fit-content;
+  margin: 40px auto;
+  padding: 24px;
+  background-color: #404850;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.08);
+  font-family: sans-serif;
+  color: #ffffff; 
+}
+
+.title {
+  text-align: center;
+  margin: 0 0 20px 0;
+  color: #ffffff;
+}
+
+.backButton {
+  display: inline-block;
+  color: #8b85ff;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: none;
+  margin-bottom: 16px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: color 0.3s ease;
+}
+
+.backButton:hover {
+  color: #b5b1ff;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse; 
+  margin-top: 16px;
+}
+
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #555e68;
+}
+
+.table th {
+  font-weight: 600;
+  color: #cbd5e1;
+  background-color: #343b42;
+}
+
+.table tbody tr:hover {
+  background-color: #4a535c;
+}
+
+.button {
+  padding: 8px 14px;
+  background-color: #5c53ff;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #483fe0;
+}
+
+.button:disabled {
+  background-color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
